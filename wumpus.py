@@ -30,12 +30,10 @@ class Wumpus:
         return best_room
     def interact(self, game):
         """
-        Triggers Wumpus hazard effect on the player.
+        Triggers Wumpus hazard effect on the player with the help of the game engine's death handler.
         
         :param game: The WumpusGame instance (WumpusGame)
         :return: Description of the event (str)
         """
-        game.player.handle_death()
-        game.gameover = True
-        return "You went straight into the Wumpus room and got eaten!"
+        return game.trigger_death("You walked straight into the Wumpus's room and got eaten!")
         
