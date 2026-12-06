@@ -18,8 +18,8 @@ class Room:
         :return: (None) 
         """
         self.room_id = room_id
-        self.existing_room = {}
-        self.hazards = None
+        self.exits = {}
+        self.hazard = None
     def add_exit(self, direction, neighbor_room):
         """
         Connects the room to a neighboring room in a specific direction.
@@ -28,12 +28,12 @@ class Room:
         :param neighbor_room: The connected Room object (Room) 
         :return: (None)
         """
-        self.add_exit[direction] = neighbor_room
+        self.exits[direction] = neighbor_room
     def get_neighbor(self, direction):
         """
         Retrives the neighboring room in a specific direction if it exists.
         :param direction: Cardinal directions ("N", "E", "S", "W") (str).
         :return: The Room object in the cardinal direction else it will return None if missing (Room/None)
         """
-        return self.existing_room.get(direction)
+        return self.exits.get(direction)
     

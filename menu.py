@@ -1,6 +1,5 @@
 from game_engine import WumpusGame
 
-
 class GameLauncher:
     """
     Handles the start menu and terminal game loop.
@@ -42,13 +41,11 @@ class GameLauncher:
         difficulty = input("Välj svårighetsgrad (Lätt / Normal / Svår): ").strip().capitalize()
         if difficulty not in ("Lätt", "Normal", "Svår"):
             difficulty = "Normal"
-
         try:
             game = WumpusGame("sqrubben.csv", difficulty)
         except (FileNotFoundError, ValueError) as e:
             print(f"Kritiskt fel: {e}")
             return
-
         while not game.game_over:
             print("\n-------------------------------------------")
             print(f"Rum: {game.player.current_room.room_id} | Pilar: {game.player.arrows}")

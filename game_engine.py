@@ -7,7 +7,7 @@ from bats import Bats
 
 class WumpusGame:
     """
-    Main game engine Class coordinating map matrix, player and modular hazards.
+    Main game engine class coordinating map matrix, player and modular hazards.
     """
     def __init__(self, filename, difficulty="Normal"):
         """
@@ -23,19 +23,17 @@ class WumpusGame:
         self.player = None
         self.wumpus = None
         self.game_over = False
-        
         self.load_matrix(filename)
         self.place_hazards()
-    
     def load_matrix(self, filename):
         """
-        Reads room conections from a CSV file into a 2D matrix structure.
-        
+        Reads room connections from a CSV file into a 2D matrix structure.
+
         :param filename: Name of the CSV file (str)
         :return: (None)
         """
         try:
-            with open(filename,'r', encoding='utf-8') as file:
+            with open(filename, 'r', encoding='utf-8') as file:
                 for room_id, line in enumerate(file):
                     line = line.strip()
                     if not line:
@@ -64,33 +62,29 @@ class WumpusGame:
     def place_hazards(self):
         """
         Randomly places player, Wumpus, pits and bats in valid rooms safely.
-        
         :return: (None)
         """
         valid_ids = list(self.rooms.keys())
         random.shuffle(valid_ids)
         start_id = valid_ids.pop()
         self.player = Player(self.rooms[start_id])
-        
         wumpus_id = valid_ids.pop()
         wumpus_room = self.rooms[wumpus_id]
         self.wumpus = Wumpus(wumpus_room)
-        wumpus_room.hazards = self.wumpus
-        
+        wumpus_room.hazard = self.wumpus
         hole_prob = 0.25 if self.difficulty == 'Svår' else 0.20
         bats_prob = 0.35 if self.difficulty == 'Svår' else 0.30
-        
         for r_id in valid_ids:
             r = self.rooms[r_id]
             rand_val = random.random()
             if rand_val < hole_prob:
                 r.hazard = Pit(r)
             elif rand_val < hole_prob + bats_prob:
-                r.hazards = Bats(r)
+                r.hazard = Bats(r)
     def trigger_death(self, message):
         """
         Handles the player death and ends the game.
-        
+
         :param message: Description of the fatal event (str)
         :return: The message (str)
         """
@@ -100,69 +94,67 @@ class WumpusGame:
     def get_warnings(self):
         """
         Detects if there are hazards in neighboring rooms.
-        
+
         :return: A list of warning messages (list)
         """
         warnings = []
-        pit_warning = "Du Känner Vinddrag!"
+        pit_warning = "Du känner vinddrag!"
         bats_warning = "Du hör fladdermöss!"
         wumpus_warning = "Du känner lukten av Wumpus!"
-        for neighbour in self.player.current_room.exits.valuse():
+        for neighbour in self.player.current_room.exits.values():
             if isinstance(neighbour.hazard, Pit) and pit_warning not in warnings:
                 warnings.append(pit_warning)
             elif isinstance(neighbour.hazard, Bats) and bats_warning not in warnings:
                 warnings.append(bats_warning)
             elif isinstance(neighbour.hazard, Wumpus) and wumpus_warning not in warnings:
                 warnings.append(wumpus_warning)
+        return warnings
     def handle_player_move(self, direction):
         """
-        Handles player movement and potetnial hazards in the new room.
-        
+        Handles player movement and potential hazards in the new room.
+
         :param direction: Cardinal direction ("N", "Ö", "S", "V") (str)
         :return: A message describing the event (str)
         """
-        
-        current = self.player.current_room
-        met_wumpus = False
-        
         game_over_msg = self.check_game_over()
         if game_over_msg:
             return game_over_msg
-        
+        if not self.player.move(direction):
+            return "Det finns ingen gång i den riktningen!"
+        current = self.player.current_room
+        met_wumpus = False
         if current.hazard:
             met_wumpus = isinstance(current.hazard, Wumpus)
             message = current.hazard.interact(self)
             current = self.player.current_room
         else:
             message = f"Du förflyttade dig till rum {current.room_id}."
-        if self.difficulty =="Svår" and not self.game_over and not met_wumpus:
+        if self.difficulty == "Svår" and not self.game_over and not met_wumpus:
             self.move_wumpus_closer()
         return message
-    def shoot_arrow(self, direction):
+    def shoot_arrow(self, directions):
         """
         Fires an arrow through up to three rooms in specified directions.
-        
-        :param direction: A list of cardinal directions (list)
+
+        :param directions: A list of cardinal directions (list)
         :return: A message describing the arrow's result (str)
         """
         game_over_msg = self.check_game_over()
         if game_over_msg:
             return game_over_msg
-        
+        if not self.player.use_arrow():
+            return "Du har inga pilar kvar!"
         curr = self.player.current_room
-        
-        for d in direction:
-            next = curr.get_neighbor(d)
-            if next:
-                curr = next
+        for d in directions:
+            nxt = curr.get_neighbor(d)
+            if nxt:
+                curr = nxt
             if curr == self.wumpus.current_room:
                 self.game_over = True
                 return "GRATTIS! Du träffade Wumpus och vann!"
             if curr == self.player.current_room:
-                self.player.handle_death()
-                self.game_over == True
-                return "Pilen vände och träffade dig själv!"
-        return "Pilen flög iväg utan att träffa något"
+                return self.trigger_death("Pilen vände och träffade dig själv!")
+        return "Pilen flög iväg utan att träffa något."
     def move_wumpus_closer(self):
         """
         Moves the Wumpus one step closer to the player.
@@ -175,7 +167,5 @@ class WumpusGame:
         self.wumpus.current_room.hazard = None
         self.wumpus.current_room = next_room
         self.wumpus.current_room.hazard = self.wumpus
-        
         if self.wumpus.current_room == self.player.current_room:
-            self.player.handle_death()
-            self.game_over = True
+            self.trigger_death("Wumpus smög in i ditt rum och åt upp dig!")
