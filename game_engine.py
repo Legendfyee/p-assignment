@@ -52,6 +52,15 @@ class WumpusGame:
             for col_idx, target_id in enumerate(row):
                 dir_key = directions[col_idx]
                 self.rooms[r_id].add_exit(dir_key, self.rooms[target_id])
+    def check_game_over(self):
+        """
+        Checks whether the game has already ended.
+
+        :return: Error message if game is over, otherwise None (str / None)
+        """
+        if self.game_over:
+            return "Spelet är redan slut."
+        return None
     def place_hazards(self):
         """
         Randomly places player, Wumpus, pits and bats in valid rooms safely.
@@ -88,4 +97,85 @@ class WumpusGame:
         self.player.handle_death()
         self.game_over = True
         return message
-    
+    def get_warnings(self):
+        """
+        Detects if there are hazards in neighboring rooms.
+        
+        :return: A list of warning messages (list)
+        """
+        warnings = []
+        pit_warning = "Du Känner Vinddrag!"
+        bats_warning = "Du hör fladdermöss!"
+        wumpus_warning = "Du känner lukten av Wumpus!"
+        for neighbour in self.player.current_room.exits.valuse():
+            if isinstance(neighbour.hazard, Pit) and pit_warning not in warnings:
+                warnings.append(pit_warning)
+            elif isinstance(neighbour.hazard, Bats) and bats_warning not in warnings:
+                warnings.append(bats_warning)
+            elif isinstance(neighbour.hazard, Wumpus) and wumpus_warning not in warnings:
+                warnings.append(wumpus_warning)
+    def handle_player_move(self, direction):
+        """
+        Handles player movement and potetnial hazards in the new room.
+        
+        :param direction: Cardinal direction ("N", "Ö", "S", "V") (str)
+        :return: A message describing the event (str)
+        """
+        
+        current = self.player.current_room
+        met_wumpus = False
+        
+        game_over_msg = self.check_game_over()
+        if game_over_msg:
+            return game_over_msg
+        
+        if current.hazard:
+            met_wumpus = isinstance(current.hazard, Wumpus)
+            message = current.hazard.interact(self)
+            current = self.player.current_room
+        else:
+            message = f"Du förflyttade dig till rum {current.room_id}."
+        if self.difficulty =="Svår" and not self.game_over and not met_wumpus:
+            self.move_wumpus_closer()
+        return message
+    def shoot_arrow(self, direction):
+        """
+        Fires an arrow through up to three rooms in specified directions.
+        
+        :param direction: A list of cardinal directions (list)
+        :return: A message describing the arrow's result (str)
+        """
+        game_over_msg = self.check_game_over()
+        if game_over_msg:
+            return game_over_msg
+        
+        curr = self.player.current_room
+        
+        for d in direction:
+            next = curr.get_neighbor(d)
+            if next:
+                curr = next
+            if curr == self.wumpus.current_room:
+                self.game_over = True
+                return "GRATTIS! Du träffade Wumpus och vann!"
+            if curr == self.player.current_room:
+                self.player.handle_death()
+                self.game_over == True
+                return "Pilen vände och träffade dig själv!"
+        return "Pilen flög iväg utan att träffa något"
+    def move_wumpus_closer(self):
+        """
+        Moves the Wumpus one step closer to the player.
+        
+        :return: (None)
+        """
+        next_room = self.wumpus.move_closer(self.player.current_room)
+        if not next_room:
+            return
+        self.wumpus.current_room.hazard = None
+        self.wumpus.current_room = next_room
+        self.wumpus.current_room.hazard = self.wumpus
+        
+        if self.wumpus.current_room == self.player.current_room:
+            self.player.handle_death()
+            self.game_over = True
