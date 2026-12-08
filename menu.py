@@ -51,6 +51,7 @@ class GameLauncher:
             print(f"Rum: {game.player.current_room.room_id} | Pilar: {game.player.arrows}")
             for warning in game.get_warnings():
                 print(f"-> {warning}")
+            #Build a readable label for each available exit, for example, "N: rum 2" or "Ö: rum 1".
             exits_info = [
                 f"{direction}: rum {room.room_id}"
                 for direction, room in game.player.current_room.exits.items()
@@ -62,6 +63,8 @@ class GameLauncher:
                 print(game.handle_player_move(direction))
             elif action == "S":
                 dirs = input("Ange upp till 3 riktningar (t.ex. N Ö S): ").strip().upper().split()
+                #Keep only valid cardinal directions and cap the arrow path at 3 steps, meaning that even if the player chooses 5 different directions to shoot in
+                # it will only fire in the first 3.
                 valid_dirs = [d for d in dirs if d in ("N", "Ö", "S", "V")][:3]
                 print(game.shoot_arrow(valid_dirs))
             else:

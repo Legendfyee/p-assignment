@@ -32,12 +32,15 @@ class WumpusGame:
         :param filename: Name of the CSV file (str)
         :return: (None)
         """
+        #Opens the CSV map file, 'with' closes the file automatically.
         try:
             with open(filename, 'r', encoding='utf-8') as file:
+                #I used enumerate to get both the line index (room_id) and the line text
                 for room_id, line in enumerate(file):
                     line = line.strip()
                     if not line:
                         continue
+                    #This part was new for me but I convert semicolon-separated IDs into a list of integers.
                     parts = [int(x) for x in line.split(';')]
                     self.matrix.append(parts)
                     self.rooms[room_id] = Room(room_id)
@@ -46,7 +49,9 @@ class WumpusGame:
         except ValueError as error:
             raise ValueError(f"Fel på dataformatet i CSV-filen: {error}")
         directions = ['N', 'Ö', 'S', 'V']
+        #Outer loop: r_id is the room ID (row index), row holds neighboring room IDs.
         for r_id, row in enumerate(self.matrix):
+            #Inner loop: col_idx (0..3) maps the cardinal direction, target_id is the destination room.
             for col_idx, target_id in enumerate(row):
                 dir_key = directions[col_idx]
                 self.rooms[r_id].add_exit(dir_key, self.rooms[target_id])
