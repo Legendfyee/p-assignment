@@ -41,7 +41,11 @@ class WumpusGame:
                     if not line:
                         continue
                     #This part was new for me but I convert semicolon-separated IDs into a list of integers.
-                    parts = [int(x) for x in line.split(';')]
+                    #parts = [int(x) for x in line.split(';')] and therfore i chose not to use it.
+                    #(ref: Python Software Foundation, Python Tutorial - 5.1.3. List Comprehensions & str.split).
+                    parts = []
+                    for x in line.split(';'):
+                        parts.append(int(x))
                     self.matrix.append(parts)
                     self.rooms[room_id] = Room(room_id)
         except FileNotFoundError:
