@@ -43,13 +43,10 @@ class Game_engine:
                     line = line.strip()
                     if not line:
                         continue
-                    #This part was new for me but I convert semicolon-separated IDs into a list of integers.
-                    #parts = [int(x) for x in line.split(';')] and therfore i chose not to use it.
-                    #(ref for part above but i couldn't fully understand it: 
-                    #Python Software Foundation, Python Tutorial - 5.1.3. List Comprehensions & str.split).
+                    #Convert each semicolon-separated room ID from string to integer for the current row in the map matrix
                     parts = []
-                    for x in line.split(';'):
-                        parts.append(int(x))
+                    for room_id_str in line.split(';'):
+                        parts.append(int(room_id_str))
                     self.matrix.append(parts)
                     self.rooms[room_id] = Room(room_id)
         except FileNotFoundError:
