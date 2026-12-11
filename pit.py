@@ -17,4 +17,4 @@ class Pit():
         :param game: The WumpusGame instance (WumpusGame)
         :return: description of the event (str)
         """
-        return game.trigger_death("You fell into the bottomless pit and died!")
+        return game.trigger_death("Du föll ned för ett oändligt djupt hål!")

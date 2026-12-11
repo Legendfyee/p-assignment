@@ -1,6 +1,6 @@
 from game_engine import WumpusGame
 
-class GameLauncher:
+class Menu:
     """
     Handles the start menu and terminal game loop.
     """
@@ -31,18 +31,15 @@ class GameLauncher:
             self.run_terminal()
         except Exception as e:
             print(f"Ett oväntat fel inträffade: {e}")
-    def run_terminal(self):
+    def play_round(self, difficulty):
         """
-        Starts the terminal version of the game and runs the game loop.
+        Runs a single game session until win or loss.
 
+        :param difficulty: Chosen difficulty level ('Lätt', 'Normal', or 'Svår') (str)
         :return: (None)
         """
-        print("\nStartar terminalversion...")
-        difficulty = input("Välj svårighetsgrad (Lätt / Normal / Svår): ").strip().capitalize()
-        if difficulty not in ("Lätt", "Normal", "Svår"):
-            difficulty = "Normal"
         try:
-            game = WumpusGame("sqrubben.csv", difficulty)
+            game = WumpusGame(self.map_filename, difficulty)
         except (FileNotFoundError, ValueError) as e:
             print(f"Kritiskt fel: {e}")
             return
@@ -51,7 +48,7 @@ class GameLauncher:
             print(f"Rum: {game.player.current_room.room_id} | Pilar: {game.player.arrows}")
             for warning in game.get_warnings():
                 print(f"-> {warning}")
-            #Build a readable label for each available exit, for example, "N: rum 2" or "Ö: rum 1".
+            # Build a readable label for each available exit, for example, "N: rum 2" or "Ö: rum 1".
             exits_info = [
                 f"{direction}: rum {room.room_id}"
                 for direction, room in game.player.current_room.exits.items()
@@ -63,9 +60,27 @@ class GameLauncher:
                 print(game.handle_player_move(direction))
             elif action == "S":
                 dirs = input("Ange upp till 3 riktningar (t.ex. N Ö S): ").strip().upper().split()
-                #Keep only valid cardinal directions and cap the arrow path at 3 steps, meaning that even if the player chooses 5 different directions to shoot in
+                # Keep only valid cardinal directions and cap the arrow path at 3 steps, meaning that even if the player chooses 5 different directions to shoot in
                 # it will only fire in the first 3.
                 valid_dirs = [d for d in dirs if d in ("N", "Ö", "S", "V")][:3]
                 print(game.shoot_arrow(valid_dirs))
             else:
                 print("Ogiltigt val. Skriv F för att flytta eller S för att skjuta.")
+        if not game.player.is_alive:
+            print("Spelet är slut, du dog.")
+    def run_terminal(self):
+        """
+        Starts the terminal version of the game and runs replayable rounds.
+
+        :return: (None)
+        """
+        print("\nStartar terminalversion...")
+        while True:
+            difficulty = input("Välj svårighetsgrad (Lätt / Normal / Svår): ").strip().capitalize()
+            if difficulty not in ("Lätt", "Normal", "Svår"):
+                difficulty = "Normal"
+            self.play_round(difficulty)
+            play_again = input("\nVill du spela igen (J/N)? ").strip().upper()
+            if play_again != "J":
+                print("Tack för att du spelade!")
+                break

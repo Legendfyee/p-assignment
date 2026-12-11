@@ -1,4 +1,4 @@
-from menu import GameLauncher
+from menu import Menu
 
 def main():
     """
@@ -6,7 +6,7 @@ def main():
 
     :return: (None)
     """
-    launcher = GameLauncher("sqrubben.csv")
+    launcher = Menu("sqrubben.csv")
     launcher.start()
 if __name__ == "__main__":
     main()
