@@ -15,6 +15,7 @@ class WumpusGame:
         
         :param filename: Path to the CSV map file (str)
         :param difficulty: Chosen difficulty level, e.g., 'Normal' or 'Svår' (str)
+        :param wumpus_moves (int): Move counter used as a turn buffer for Wumpus movement on 'Svår'.
         :return: (None)
         """
         self.difficulty = difficulty
@@ -23,6 +24,7 @@ class WumpusGame:
         self.player = None
         self.wumpus = None
         self.game_over = False
+        self.wumpus_moves = 0
         self.load_matrix(filename)
         self.place_hazards()
     def load_matrix(self, filename):
@@ -114,6 +116,7 @@ class WumpusGame:
             elif isinstance(neighbour.hazard, Wumpus) and wumpus_warning not in warnings:
                 warnings.append(wumpus_warning)
         return warnings
+
     def handle_player_move(self, direction):
         """
         Handles player movement and potential hazards in the new room.
@@ -131,12 +134,30 @@ class WumpusGame:
         if current.hazard:
             met_wumpus = isinstance(current.hazard, Wumpus)
             message = current.hazard.interact(self)
-            current = self.player.current_room
         else:
             message = f"Du förflyttade dig till rum {current.room_id}."
         if self.difficulty == "Svår" and not self.game_over and not met_wumpus:
-            self.move_wumpus_closer()
+            self.wumpus_moves += 1
+            if self.wumpus_moves % 2 == 1 and self.move_wumpus_closer():
+                return "Wumpus smög in i ditt rum och åt upp dig!"
         return message
+
+    def move_wumpus_closer(self):
+        """
+        Moves the Wumpus one step closer to the player.
+
+        :return: True if the Wumpus caught and killed the player, otherwise False (bool)
+        """
+        next_room = self.wumpus.move_closer(self.player.current_room)
+        if not next_room:
+            return False
+        self.wumpus.current_room.hazard = None
+        self.wumpus.current_room = next_room
+        self.wumpus.current_room.hazard = self.wumpus
+        if self.wumpus.current_room == self.player.current_room:
+            self.trigger_death("Wumpus smög in i ditt rum och åt upp dig!")
+            return True
+        return False
     def shoot_arrow(self, directions):
         """
         Fires an arrow through up to three rooms in specified directions.
@@ -160,17 +181,3 @@ class WumpusGame:
             if curr == self.player.current_room:
                 return self.trigger_death("Pilen vände och träffade dig själv!")
         return "Pilen flög iväg utan att träffa något."
-    def move_wumpus_closer(self):
-        """
-        Moves the Wumpus one step closer to the player.
-        
-        :return: (None)
-        """
-        next_room = self.wumpus.move_closer(self.player.current_room)
-        if not next_room:
-            return
-        self.wumpus.current_room.hazard = None
-        self.wumpus.current_room = next_room
-        self.wumpus.current_room.hazard = self.wumpus
-        if self.wumpus.current_room == self.player.current_room:
-            self.trigger_death("Wumpus smög in i ditt rum och åt upp dig!")

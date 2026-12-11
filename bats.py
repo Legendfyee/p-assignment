@@ -29,4 +29,4 @@ class Bats:
             safe_rooms = list(game.rooms.values())
         target_room = random.choice(safe_rooms)
         game.player.current_room = target_room
-        return f"The bats moved you to room {target_room.room_id}."
+        return f"Fladdermössen flyttar dig till {target_room.room_id}."
