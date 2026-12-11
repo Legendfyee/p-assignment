@@ -1,4 +1,4 @@
-from game_engine import WumpusGame
+from game_engine import Game_engine
 
 class Menu:
     """
@@ -26,9 +26,11 @@ class Menu:
             if choice == "2":
                 print("Avslutar spelet.")
                 return
-            if choice != "1":
+            if choice == "1": 
+                self.run_terminal()
+            else:
                 print("Ogiltigt val, startar spelet i standardläge.")
-            self.run_terminal()
+                self.run_terminal()
         except Exception as e:
             print(f"Ett oväntat fel inträffade: {e}")
     def play_round(self, difficulty):
@@ -39,7 +41,7 @@ class Menu:
         :return: (None)
         """
         try:
-            game = WumpusGame(self.map_filename, difficulty)
+            game = Game_engine(self.map_filename, difficulty)
         except (FileNotFoundError, ValueError) as e:
             print(f"Kritiskt fel: {e}")
             return
@@ -62,7 +64,7 @@ class Menu:
                 dirs = input("Ange upp till 3 riktningar (t.ex. N Ö S): ").strip().upper().split()
                 # Keep only valid cardinal directions and cap the arrow path at 3 steps, meaning that even if the player chooses 5 different directions to shoot in
                 # it will only fire in the first 3.
-                valid_dirs = [d for d in dirs if d in ("N", "Ö", "S", "V")][:3]
+                valid_dirs = [d for d in dirs if d in ("N", "Ö", "S", "V")][:4]
                 print(game.shoot_arrow(valid_dirs))
             else:
                 print("Ogiltigt val. Skriv F för att flytta eller S för att skjuta.")
@@ -80,7 +82,12 @@ class Menu:
             if difficulty not in ("Lätt", "Normal", "Svår"):
                 difficulty = "Normal"
             self.play_round(difficulty)
-            play_again = input("\nVill du spela igen (J/N)? ").strip().upper()
-            if play_again != "J":
-                print("Tack för att du spelade!")
-                break
+            while True:
+                play_again = input("\nVill du spela igen (J/N)? ").strip().upper()
+                if play_again == "J":
+                    break
+                elif play_again == "N":
+                    print("Tack för att du spelade!")
+                    return
+                else:
+                    print("Ogiltigt svar, försök igen! ")

@@ -5,7 +5,7 @@ from wumpus import Wumpus
 from pit import Pit
 from bats import Bats
 
-class WumpusGame:
+class Game_engine:
     """
     Main game engine class coordinating map matrix, player and modular hazards.
     """
@@ -16,7 +16,7 @@ class WumpusGame:
         :param filename: Path to the CSV map file (str)
         :param difficulty: Chosen difficulty level, e.g., 'Normal' or 'Svår' (str)
         :param wumpus_moves (int): Move counter used as a turn buffer for Wumpus movement on 'Svår'.
-        :return: (None)
+        :return: (None).
         """
         self.difficulty = difficulty
         self.matrix = []
@@ -38,13 +38,15 @@ class WumpusGame:
         try:
             with open(filename, 'r', encoding='utf-8') as file:
                 #I used enumerate to get both the line index (room_id) and the line text
+                #(ref: https://www.w3schools.com/python/ref_func_enumerate.asp)
                 for room_id, line in enumerate(file):
                     line = line.strip()
                     if not line:
                         continue
                     #This part was new for me but I convert semicolon-separated IDs into a list of integers.
                     #parts = [int(x) for x in line.split(';')] and therfore i chose not to use it.
-                    #(ref: Python Software Foundation, Python Tutorial - 5.1.3. List Comprehensions & str.split).
+                    #(ref for part above but i couldn't fully understand it: 
+                    #Python Software Foundation, Python Tutorial - 5.1.3. List Comprehensions & str.split).
                     parts = []
                     for x in line.split(';'):
                         parts.append(int(x))
@@ -79,12 +81,23 @@ class WumpusGame:
         random.shuffle(valid_ids)
         start_id = valid_ids.pop()
         self.player = Player(self.rooms[start_id])
-        wumpus_id = valid_ids.pop()
-        wumpus_room = self.rooms[wumpus_id]
+        min_distance = 3 if self.difficulty == "Svår" else 1 #I got annoyed by how sometimes the Wumpus would just spawn right next to you.
+        distances = self.distances_from(self.player.current_room)
+        candidate_rooms = []
+        for r_id in valid_ids:
+            room = self.rooms[r_id]
+            if distances.get(room, 0) >= min_distance:
+                candidate_rooms.append(room)
+        if candidate_rooms:
+            wumpus_room = random.choice(candidate_rooms)
+            valid_ids.remove(wumpus_room.room_id)
+        else:
+            wumpus_id = valid_ids.pop()
+            wumpus_room = self.rooms[wumpus_id]
         self.wumpus = Wumpus(wumpus_room)
         wumpus_room.hazard = self.wumpus
-        hole_prob = 0.25 if self.difficulty == 'Svår' else 0.20
-        bats_prob = 0.35 if self.difficulty == 'Svår' else 0.30
+        hole_prob = 0.25 if self.difficulty == "Svår" else 0.20
+        bats_prob = 0.35 if self.difficulty == "Svår" else 0.30
         for r_id in valid_ids:
             r = self.rooms[r_id]
             rand_val = random.random()
@@ -120,7 +133,6 @@ class WumpusGame:
             elif isinstance(neighbour.hazard, Wumpus) and wumpus_warning not in warnings:
                 warnings.append(wumpus_warning)
         return warnings
-
     def handle_player_move(self, direction):
         """
         Handles player movement and potential hazards in the new room.
@@ -145,7 +157,6 @@ class WumpusGame:
             if self.wumpus_moves % 2 == 1 and self.move_wumpus_closer():
                 return "Wumpus smög in i ditt rum och åt upp dig!"
         return message
-
     def move_wumpus_closer(self):
         """
         Moves the Wumpus one step closer to the player.
@@ -162,6 +173,25 @@ class WumpusGame:
             self.trigger_death("Wumpus smög in i ditt rum och åt upp dig!")
             return True
         return False
+    def distances_from(self, start_room):
+        """
+        Calculates the shortest number of room steps from start_room to reachable rooms.
+
+        :param start_room: Starting Room object
+        :return: Dictionary mapping Room object to step distance (dict)
+        """
+        distances = {start_room: 0}
+        queue = [start_room]
+        index = 0
+        while index < len(queue):
+            current = queue[index]
+            index += 1
+            current_dist = distances[current]
+            for neighbor in current.exits.values():
+                if neighbor not in distances:
+                    distances[neighbor] = current_dist + 1
+                    queue.append(neighbor)
+        return distances
     def shoot_arrow(self, directions):
         """
         Fires an arrow through up to three rooms in specified directions.

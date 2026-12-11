@@ -10,7 +10,7 @@ class Player:
         :return: (None)
         """
         self.current_room = start_room
-        self.arrows = 5
+        self.arrows = 50
         self.is_alive = True
     def move(self, direction):
         """

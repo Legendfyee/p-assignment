@@ -35,5 +35,5 @@ class Wumpus:
         :param game: The WumpusGame instance (WumpusGame)
         :return: Description of the event (str)
         """
-        return game.trigger_death("You walked straight into the Wumpus's room and got eaten!")
+        return game.trigger_death("Du gick rakt in i Wumpus och blev uppäten!")
         
