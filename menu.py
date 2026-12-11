@@ -1,6 +1,6 @@
 from game_engine import WumpusGame
 
-class GameLauncher:
+class Menu:
     """
     Handles the start menu and terminal game loop.
     """
