@@ -1,4 +1,4 @@
-from game_engine import Game_engine
+from gameengine import GameEngine
 
 class Menu:
     """
@@ -41,7 +41,7 @@ class Menu:
         :return: (None)
         """
         try:
-            game = Game_engine(self.map_filename, difficulty)
+            game = GameEngine(self.map_filename, difficulty)
         except (FileNotFoundError, ValueError) as e:
             print(f"Kritiskt fel: {e}")
             return

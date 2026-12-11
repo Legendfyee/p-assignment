@@ -5,7 +5,7 @@ from wumpus import Wumpus
 from pit import Pit
 from bats import Bats
 
-class Game_engine:
+class GameEngine:
     """
     Main game engine class coordinating map matrix, player and modular hazards.
     """

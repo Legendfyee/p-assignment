@@ -32,7 +32,7 @@ class Wumpus:
         """
         Triggers Wumpus hazard effect on the player with the help of the game engine's death handler.
         
-        :param game: The WumpusGame instance (WumpusGame)
+        :param game: The WumpusGame instance (GameEngine)
         :return: Description of the event (str)
         """
         return game.trigger_death("Du gick rakt in i Wumpus och blev uppäten!")
